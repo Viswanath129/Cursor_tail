@@ -1,214 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Viswanath Name Animation</title>
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      margin: 0;
-      background: linear-gradient(135deg, #0a0a0a, #2a2a2a);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      overflow: hidden;
-      cursor: default;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viswanath - Advanced Animation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-color: #00f7ff;
+            --secondary-neon: #ff00f7;
+            --tertiary-neon: #00ff9d;
+        }
 
-    .name-container {
-      font-family: 'Dancing Script', cursive;
-      font-size: 12vw; /* Increased for prominence */
-      font-weight: 700;
-      position: relative;
-      z-index: 1;
-      text-align: center;
-    }
+        body {
+            margin: 0;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            perspective: 1000px;
+        }
 
-    /* Keyframe animations */
-    @keyframes fadeInUp {
-      0% {
-        opacity: 0;
-        transform: translateY(60px) scale(0.7);
-        filter: blur(6px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
-    }
+        .background-dots {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #2a2a2a 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.1;
+        }
 
-    @keyframes glowPulse {
-      0%, 100% { filter: drop-shadow(0 0 8px rgba(0, 255, 255, 0.6)); }
-      50% { filter: drop-shadow(0 0 25px rgba(0, 255, 255, 0.9)); }
-    }
+        .name-container {
+            font-size: 15vw; /* Even larger for impact */
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
 
-    @keyframes hoverGlow {
-      0% { transform: scale(1); filter: brightness(1); }
-      100% { transform: scale(1.3); filter: brightness(1.8); }
-    }
+        .name-container span {
+            opacity: 0;
+            display: inline-block;
+            background-image: linear-gradient(45deg, var(--neon-color), var(--secondary-neon), var(--tertiary-neon));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            transform-style: preserve-3d;
+        }
 
-    .name-container span {
-      opacity: 0;
-      display: inline-block;
-      animation: fadeInUp 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
-      background: linear-gradient(45deg, #00f7ff, #ff00f7, #00ff9d);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-      transition: transform 0.3s ease, filter 0.3s ease;
-      position: relative;
-    }
+        /* Hover Effect for the entire name container */
+        .name-container:hover span {
+            animation: none; /* Stop the glow pulse on hover */
+        }
+        
+        /* New 3D hover effect */
+        .name-container span:hover {
+            transform: scale(1.1) rotateY(15deg) translateZ(50px);
+            filter: brightness(2) drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
+        }
 
-    /* Staggered animation delays for Viswanath (9 letters) */
-    .name-container span:nth-child(1) { animation-delay: 0.1s; }
-    .name-container span:nth-child(2) { animation-delay: 0.2s; }
-    .name-container span:nth-child(3) { animation-delay: 0.3s; }
-    .name-container span:nth-child(4) { animation-delay: 0.4s; }
-    .name-container span:nth-child(5) { animation-delay: 0.5s; }
-    .name-container span:nth-child(6) { animation-delay: 0.6s; }
-    .name-container span:nth-child(7) { animation-delay: 0.7s; }
-    .name-container span:nth-child(8) { animation-delay: 0.8s; }
-    .name-container span:nth-child(9) { animation-delay: 0.9s; }
+        /* Continuous glow pulse */
+        .name-container span {
+            animation: glowPulse 3s ease-in-out infinite alternate;
+        }
 
-    /* Glow effect on all letters */
-    .name-container span:not(.hovered) {
-      animation: glowPulse 2s ease-in-out infinite;
-    }
+        @keyframes glowPulse {
+            from {
+                filter: drop-shadow(0 0 5px rgba(0, 255, 255, 0.4)) drop-shadow(0 0 10px rgba(0, 255, 255, 0.2));
+            }
+            to {
+                filter: drop-shadow(0 0 15px rgba(0, 255, 255, 0.9)) drop-shadow(0 0 25px rgba(255, 0, 255, 0.5));
+            }
+        }
 
-    /* Hover effect */
-    .name-container span.hovered {
-      animation: hoverGlow 0.4s ease forwards;
-    }
-
-    /* Canvas for sparkle particles */
-    canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Sparkle effect */
-    .sparkle {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%);
-      border-radius: 50%;
-      pointer-events: none;
-      animation: sparkleFade 0.9s ease-out forwards;
-    }
-
-    @keyframes sparkleFade {
-      0% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(2.5); }
-    }
-  </style>
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
 </head>
 <body>
-  <div class="name-container">
-    <span>V</span><span>i</span><span>s</span><span>w</span><span>a</span><span>n</span><span>a</span><span>t</span><span>h</span>
-  </div>
-  <canvas id="particle-canvas"></canvas>
-  <audio id="pen-sound" src="https://assets.codepen.io/2965229/pen-writing-long.mp3" preload="auto"></audio>
+    <div class="background-dots"></div>
+    <div class="name-container">
+        <span>V</span><span>i</span><span>s</span><span>w</span><span>a</span><span>n</span><span>a</span><span>t</span><span>h</span>
+    </div>
+    <canvas id="particle-canvas"></canvas>
+    <audio id="pen-sound" src="https://assets.codepen.io/2965229/pen-writing-long.mp3" preload="auto"></audio>
 
-  <script>
-    window.onload = () => {
-      const penSound = document.getElementById('pen-sound');
-      penSound.play().catch(error => console.log("Audio play failed. User interaction may be needed.", error));
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
-      const canvas = document.getElementById('particle-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const letters = document.querySelectorAll('.name-container span');
+            const penSound = document.getElementById('pen-sound');
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
 
-      const particles = [];
-      const letters = document.querySelectorAll('.name-container span');
+            // GSAP for text animation
+            gsap.from(letters, {
+                y: 100,
+                opacity: 0,
+                scale: 0.7,
+                filter: 'blur(10px)',
+                stagger: 0.1,
+                ease: 'back.out(1.7)',
+                duration: 1.5,
+                onStart: () => {
+                    penSound.play().catch(e => console.log("Audio play failed:", e));
+                }
+            });
 
-      // Resize canvas on window resize
-      window.addEventListener('resize', () => {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      });
+            // Particle System
+            const particles = [];
+            const particlePool = [];
+            const maxParticles = 300;
 
-      // Particle class
-      class Particle {
-        constructor(x, y) {
-          this.x = x;
-          this.y = y;
-          this.size = Math.random() * 6 + 3;
-          this.speedX = Math.random() * 2.5 - 1.25;
-          this.speedY = Math.random() * 2.5 - 1.25;
-          this.opacity = 1;
-        }
-
-        update() {
-          this.x += this.speedX;
-          this.y += this.speedY;
-          this.size *= 0.94;
-          this.opacity -= 0.015;
-        }
-
-        draw() {
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(0, 255, 255, ${this.opacity})`;
-          ctx.fill();
-        }
-      }
-
-      // Create particles on mouse move
-      document.addEventListener('mousemove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-
-        // Add particles
-        for (let i = 0; i < 4; i++) {
-          particles.push(new Particle(mouseX, mouseY));
-        }
-
-        // Check for letter hover
-        letters.forEach(span => {
-          const spanRect = span.getBoundingClientRect();
-          if (
-            mouseX >= spanRect.left &&
-            mouseX <= spanRect.right &&
-            mouseY >= spanRect.top &&
-            mouseY <= spanRect.bottom
-          ) {
-            span.classList.add('hovered');
-            // Add more particles near the letter
-            for (let i = 0; i < 6; i++) {
-              particles.push(new Particle(mouseX + (Math.random() - 0.5) * 25, mouseY + (Math.random() - 0.5) * 25));
+            function createParticle(x, y, type) {
+                let particle;
+                if (particlePool.length > 0) {
+                    particle = particlePool.pop();
+                    particle.reset(x, y, type);
+                } else {
+                    particle = new Particle(x, y, type);
+                }
+                particles.push(particle);
             }
-          } else {
-            span.classList.remove('hovered');
-          }
-        });
-      });
 
-      // Animation loop
-      function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach((particle, index) => {
-          particle.update();
-          particle.draw();
-          if (particle.opacity <= 0 || particle.size <= 0.1) {
-            particles.splice(index, 1);
-          }
+            class Particle {
+                constructor(x, y, type = 'star') {
+                    this.reset(x, y, type);
+                }
+
+                reset(x, y, type) {
+                    this.x = x;
+                    this.y = y;
+                    this.type = type;
+                    this.size = type === 'star' ? Math.random() * 2 + 1 : Math.random() * 4 + 2;
+                    this.speedX = (Math.random() - 0.5) * 4;
+                    this.speedY = (Math.random() - 0.5) * 4;
+                    this.opacity = 1;
+                    this.life = 0;
+                    this.maxLife = Math.random() * 60 + 50;
+                    this.color = type === 'star' ? `hsl(${Math.random() * 360}, 100%, 75%)` : `rgba(${Math.random() > 0.5 ? 0 : 255}, ${Math.random() > 0.5 ? 255 : 0}, 255, 1)`;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.speedX *= 0.98;
+                    this.speedY *= 0.98;
+                    this.opacity = 1 - this.life / this.maxLife;
+                    this.life++;
+                    if (this.type === 'circle') {
+                        this.size *= 0.97;
+                    }
+                }
+
+                draw() {
+                    ctx.fillStyle = this.color;
+                    if (this.type === 'star') {
+                        this.drawStar();
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.globalAlpha = this.opacity;
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                    }
+                }
+
+                drawStar() {
+                    const spike = 5;
+                    const outerRadius = this.size;
+                    const innerRadius = this.size / 2;
+                    let rot = Math.PI / 2 * 3;
+                    let x = this.x;
+                    let y = this.y;
+                    let step = Math.PI / spike;
+
+                    ctx.globalAlpha = this.opacity;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y - outerRadius);
+                    for (let i = 0; i < spike; i++) {
+                        x = this.x + Math.cos(rot) * outerRadius;
+                        y = this.y + Math.sin(rot) * outerRadius;
+                        ctx.lineTo(x, y);
+                        rot += step;
+
+                        x = this.x + Math.cos(rot) * innerRadius;
+                        y = this.y + Math.sin(rot) * innerRadius;
+                        ctx.lineTo(x, y);
+                        rot += step;
+                    }
+                    ctx.lineTo(this.x, this.y - outerRadius);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            // Mouse interaction
+            document.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+
+                for (let i = 0; i < 2; i++) {
+                    createParticle(mouseX, mouseY, 'star');
+                }
+            });
+
+            // Animation loop
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const particle = particles[i];
+                    particle.update();
+                    particle.draw();
+
+                    if (particle.life >= particle.maxLife || particle.size <= 0.1) {
+                        particlePool.push(particles.splice(i, 1)[0]);
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+            animate();
         });
-        requestAnimationFrame(animate);
-      }
-      animate();
-    };
-  </script>
+    </script>
 </body>
 </html>
