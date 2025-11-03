@@ -58,7 +58,7 @@
         .name-container:hover span {
             animation: none; /* Stop the glow pulse on hover */
         }
-        
+
         /* New 3D hover effect */
         .name-container span:hover {
             transform: scale(1.1) rotateY(15deg) translateZ(50px);
@@ -88,27 +88,95 @@
             pointer-events: none;
             z-index: 1;
         }
+
+        #color-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-family: 'Arial', sans-serif;
+            background-color: var(--neon-color);
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 100;
+            transition: background-color 0.3s ease;
+        }
+
+        #color-switcher:hover {
+            background-color: var(--secondary-neon);
+        }
     </style>
 </head>
 <body>
+    <button id="color-switcher">Next Theme</button>
     <div class="background-dots"></div>
     <div class="name-container">
         <span>V</span><span>i</span><span>s</span><span>w</span><span>a</span><span>n</span><span>a</span><span>t</span><span>h</span>
     </div>
     <canvas id="particle-canvas"></canvas>
-    <audio id="pen-sound" src="https://assets.codepen.io/2965229/pen-writing-long.mp3" preload="auto"></audio>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const letters = document.querySelectorAll('.name-container span');
-            const penSound = document.getElementById('pen-sound');
             const canvas = document.getElementById('particle-canvas');
             const ctx = canvas.getContext('2d');
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
 
+            // Color schemes
+            const colorSchemes = [
+                {
+                    '--neon-color': '#00f7ff',
+                    '--secondary-neon': '#ff00f7',
+                    '--tertiary-neon': '#00ff9d'
+                },
+                {
+                    '--neon-color': '#ff5733',
+                    '--secondary-neon': '#f8ff33',
+                    '--tertiary-neon': '#33ff57'
+                },
+                {
+                    '--neon-color': '#ffffff',
+                    '--secondary-neon': '#d1d1d1',
+                    '--tertiary-neon': '#a1a1a1'
+                }
+            ];
+
+            let currentSchemeIndex = 0;
+
+            const colorSwitcher = document.getElementById('color-switcher');
+            colorSwitcher.addEventListener('click', () => {
+                currentSchemeIndex = (currentSchemeIndex + 1) % colorSchemes.length;
+                const scheme = colorSchemes[currentSchemeIndex];
+                for (const [key, value] of Object.entries(scheme)) {
+                    document.documentElement.style.setProperty(key, value);
+                }
+            });
+            // Sibling hover effect
+            letters.forEach((letter, index) => {
+                letter.addEventListener('mouseenter', () => {
+                    if (index > 0) {
+                        gsap.to(letters[index - 1], { y: -10, duration: 0.3, ease: 'power2.out' });
+                    }
+                    if (index < letters.length - 1) {
+                        gsap.to(letters[index + 1], { y: -10, duration: 0.3, ease: 'power2.out' });
+                    }
+                });
+
+                letter.addEventListener('mouseleave', () => {
+                    if (index > 0) {
+                        gsap.to(letters[index - 1], { y: 0, duration: 0.3, ease: 'power2.in' });
+                    }
+                    if (index < letters.length - 1) {
+                        gsap.to(letters[index + 1], { y: 0, duration: 0.3, ease: 'power2.in' });
+                    }
+                });
+            });
             // GSAP for text animation
             gsap.from(letters, {
                 y: 100,
@@ -117,10 +185,7 @@
                 filter: 'blur(10px)',
                 stagger: 0.1,
                 ease: 'back.out(1.7)',
-                duration: 1.5,
-                onStart: () => {
-                    penSound.play().catch(e => console.log("Audio play failed:", e));
-                }
+                duration: 1.5
             });
 
             // Particle System
@@ -128,58 +193,77 @@
             const particlePool = [];
             const maxParticles = 300;
 
-            function createParticle(x, y, type) {
+            function createParticle(x, y, shape) {
                 let particle;
                 if (particlePool.length > 0) {
                     particle = particlePool.pop();
-                    particle.reset(x, y, type);
+                    particle.reset(x, y, shape);
                 } else {
-                    particle = new Particle(x, y, type);
+                    particle = new Particle(x, y, shape);
                 }
                 particles.push(particle);
             }
 
             class Particle {
-                constructor(x, y, type = 'star') {
-                    this.reset(x, y, type);
+                constructor(x, y, shape = 'star') {
+                    this.reset(x, y, shape);
                 }
 
-                reset(x, y, type) {
+                reset(x, y, shape) {
                     this.x = x;
                     this.y = y;
-                    this.type = type;
-                    this.size = type === 'star' ? Math.random() * 2 + 1 : Math.random() * 4 + 2;
-                    this.speedX = (Math.random() - 0.5) * 4;
-                    this.speedY = (Math.random() - 0.5) * 4;
+                    this.shape = shape;
+                    this.size = this.shape === 'star' ? Math.random() * 2 + 1 : Math.random() * 4 + 2;
+                    this.speedX = (Math.random() - 0.5) * 8;
+                    this.speedY = (Math.random() - 0.5) * 8;
                     this.opacity = 1;
                     this.life = 0;
-                    this.maxLife = Math.random() * 60 + 50;
-                    this.color = type === 'star' ? `hsl(${Math.random() * 360}, 100%, 75%)` : `rgba(${Math.random() > 0.5 ? 0 : 255}, ${Math.random() > 0.5 ? 255 : 0}, 255, 1)`;
+                    this.maxLife = Math.random() * 80 + 70;
+                    this.gravity = 0.05;
+                    this.color = `hsl(${Math.random() * 360}, 100%, 75%)`;
                 }
 
                 update() {
+                    this.speedY += this.gravity;
                     this.x += this.speedX;
                     this.y += this.speedY;
-                    this.speedX *= 0.98;
-                    this.speedY *= 0.98;
+                    this.speedX *= 0.99;
+                    this.speedY *= 0.99;
                     this.opacity = 1 - this.life / this.maxLife;
                     this.life++;
-                    if (this.type === 'circle') {
+                    if (this.shape === 'circle') {
                         this.size *= 0.97;
                     }
                 }
 
                 draw() {
                     ctx.fillStyle = this.color;
-                    if (this.type === 'star') {
-                        this.drawStar();
-                    } else {
-                        ctx.beginPath();
-                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                        ctx.globalAlpha = this.opacity;
-                        ctx.fill();
-                        ctx.globalAlpha = 1;
+                    ctx.globalAlpha = this.opacity;
+                    switch (this.shape) {
+                        case 'star':
+                            this.drawStar();
+                            break;
+                        case 'square':
+                            ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
+                            break;
+                        case 'triangle':
+                            this.drawTriangle();
+                            break;
+                        default:
+                            ctx.beginPath();
+                            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                            ctx.fill();
                     }
+                    ctx.globalAlpha = 1;
+                }
+
+                drawTriangle() {
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y - this.size / 2);
+                    ctx.lineTo(this.x + this.size / 2, this.y + this.size / 2);
+                    ctx.lineTo(this.x - this.size / 2, this.y + this.size / 2);
+                    ctx.closePath();
+                    ctx.fill();
                 }
 
                 drawStar() {
@@ -213,13 +297,26 @@
             }
 
             // Mouse interaction
+            const shapes = ['star', 'square', 'triangle', 'circle'];
+            document.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+
+                for (let i = 0; i < 50; i++) {
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    createParticle(mouseX, mouseY, shape);
+                }
+            });
+
             document.addEventListener('mousemove', (e) => {
                 const rect = canvas.getBoundingClientRect();
                 const mouseX = e.clientX - rect.left;
                 const mouseY = e.clientY - rect.top;
 
                 for (let i = 0; i < 2; i++) {
-                    createParticle(mouseX, mouseY, 'star');
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    createParticle(mouseX, mouseY, shape);
                 }
             });
 
